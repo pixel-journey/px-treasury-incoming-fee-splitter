@@ -30,6 +30,27 @@ export function assertName(name: string): string {
 }
 
 /**
+ * How far a candidate leg list is from 10000, without throwing.
+ * gap is 10000 - sum. Positive means short. Zero means exact.
+ * Does not check names or uniqueness — assertConfig still does that.
+ */
+export function bpsGap(
+  legs: readonly { bps: number }[]
+): { ok: false; reason: string } | { ok: true; sum: number; gap: number } {
+  if (!Array.isArray(legs) || legs.length < 1 || legs.length > MAX_LEGS) {
+    return { ok: false, reason: "legs must be 1 to 8" };
+  }
+  let sum = 0;
+  for (const leg of legs) {
+    if (!Number.isInteger(leg.bps) || leg.bps < 0 || leg.bps > MAX_BPS) {
+      return { ok: false, reason: "each bps must be an integer from 0 to 10000" };
+    }
+    sum += leg.bps;
+  }
+  return { ok: true, sum, gap: MAX_BPS - sum };
+}
+
+/**
  * Validate split config before any transfer is accepted.
  * - 1..MAX_LEGS legs
  * - each bps in 1..10000
