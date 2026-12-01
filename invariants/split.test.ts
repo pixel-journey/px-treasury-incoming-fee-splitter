@@ -4,6 +4,7 @@ import {
   assertConfig,
   allocate,
   acceptTransfer,
+  bpsGap,
   MAX_AMOUNT,
   MAX_LEGS,
 } from "./split.ts";
@@ -85,6 +86,25 @@ describe("assertConfig", () => {
       legs: [{ to: "treasury.a", bps: 10000 }],
     });
     assert.equal(one.legs.length, 1);
+  });
+});
+
+describe("bpsGap", () => {
+  it("is zero on the fair split and 1000 short on 5000+4000", () => {
+    const exact = bpsGap(fair.legs);
+    assert.equal(exact.ok, true);
+    if (!exact.ok) return;
+    assert.equal(exact.sum, 10000);
+    assert.equal(exact.gap, 0);
+
+    const short = bpsGap([
+      { bps: 5000 },
+      { bps: 4000 },
+    ]);
+    assert.equal(short.ok, true);
+    if (!short.ok) return;
+    assert.equal(short.sum, 9000);
+    assert.equal(short.gap, 1000);
   });
 });
 
