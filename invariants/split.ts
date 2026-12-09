@@ -50,6 +50,12 @@ export function bpsGap(
   return { ok: true, sum, gap: MAX_BPS - sum };
 }
 
+/** True when leg bps sum to exactly 10000. Not a token transfer. */
+export function isExactBps(legs: readonly { bps: number }[]): boolean {
+  const row = bpsGap(legs);
+  return row.ok && row.gap === 0;
+}
+
 /**
  * Validate split config before any transfer is accepted.
  * - 1..MAX_LEGS legs
