@@ -56,3 +56,30 @@ npm test
 ```
 
 MIT — Pixel Journey
+
+
+## C++ Smart Contract (`contracts/src/px_fee_splitter.cpp`)
+
+This repository now includes a compiling Antelope / WAX C++17 contract (`px_fee_splitter`) built deterministically in CI via `waxteam/cdt:v5.0.3wax02-v4.1.0`.
+
+- **Status**: Educational example — not deployed on WAX mainnet and not audited.
+
+### Actions & Conservation Invariant
+
+- `configure(token_contract, token_symbol, legs, paused)`: Validates 1–8 unique recipients, rejects self-loops (`recipient != get_self()`), and requires `sum(legs.bps) == 10000`.
+- `on_transfer`: Verifies `get_first_receiver() == cfg.token_contract`, computes legs `0..n-2` with `__uint128_t` floor division `(total * bps) / 10000`, and assigns `total - distributed` to the final leg so `sum(payouts) == quantity.amount` holds with zero stranded dust. Skips inline transfers for `0`-unit dust legs on tiny incoming amounts.
+
+### Common Misconceptions
+
+- **"Flooring every leg is fine because the remainder is tiny."** Over thousands of micro-payments, stranded remainders accumulate in the splitter with no accounting owner. Assigning the remainder to the final leg (or an explicit treasury leg) guarantees exact conservation.
+- **"Self-forwarding to `get_self()` is harmless."** Forwarding to `get_self()` either loops or silently drops notifications due to `from == get_self()`. Always reject `recipient == get_self()` at configuration time.
+
+### Security & Risks
+
+- **Inline action fan-out**: Capping `MAX_LEGS = 8` bounds CPU execution time and prevents an admin misconfiguration from exceeding the transaction CPU deadline.
+- **Recipient RAM**: If a recipient account has never opened a balance row for `token_symbol`, the splitter pays RAM on the first transfer to that recipient.
+
+### Read More
+
+- [WAX Developer Docs — Smart Contracts](https://docs.wax.io/build/dapp-development/smart-contract-quickstart/)
+- [Antelope Inline Actions](https://docs.antelope.io/)
