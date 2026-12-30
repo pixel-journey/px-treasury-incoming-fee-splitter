@@ -4,6 +4,8 @@
 > **Sources:** [SOURCES.md](SOURCES.md)  
 > **Catalog:** `px-contract-examples-vault` (private; not this public course)
 
+A leg of `0` next to `10000` looks exact to the gap check and is still refused. An amount of `10` split `3333` / `3333` / `3334` pays `3`, `3`, and `4`. [ZERO-LEG.md](ZERO-LEG.md).
+
 **Goal:** A fee-split configuration is refused unless the legs sum to **exactly 10000** basis points. Allocation still sums to the input after per-leg floors (remainder on the last leg).
 
 **Code under test:** `npm test` (unit + sequential composition).
